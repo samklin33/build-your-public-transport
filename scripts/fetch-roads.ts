@@ -3,7 +3,7 @@
  *
  * 執行：npm run fetch:roads
  *
- * 資料來源是 samklin33/game-project 已經 commit 進 repo 的道路 GeoJSON
+ * 資料來源是 samklin33/road-finding 已經 commit 進 repo 的道路 GeoJSON
  * （臺北市 + 新北市，由 Overpass 抓好）。直接用現成的有幾個好處：
  *   - 不必每次都跑一次要花好幾分鐘的 Overpass 查詢
  *   - 範圍正好就是雙北
@@ -24,11 +24,11 @@ const OUT = resolve(ROOT, 'data/sources');
 const SOURCES = [
   {
     city: '臺北市',
-    url: 'https://raw.githubusercontent.com/samklin33/game-project/main/data/taipei.geojson',
+    url: 'https://raw.githubusercontent.com/samklin33/road-finding/main/data/taipei.geojson',
   },
   {
     city: '新北市',
-    url: 'https://raw.githubusercontent.com/samklin33/game-project/main/data/newtaipei.geojson',
+    url: 'https://raw.githubusercontent.com/samklin33/road-finding/main/data/newtaipei.geojson',
   },
 ];
 
@@ -38,7 +38,7 @@ const SIMPLIFY_M = 10;
 /**
  * 手動下載的 Overpass 輸出。
  *
- * game-project 那份資料夠畫地圖，但**不足以做公車沿路規劃**：
+ * road-finding 那份資料夠畫地圖，但**不足以做公車沿路規劃**：
  * 它的 tier 把高架快速道路（trunk）和地面幹道（primary）合併成同一級，
  * 而且沒有 bridge / tunnel / layer / oneway。少了這些，切節點時會在
  * 建國高架跨越忠孝東路的地方生出一個不存在的路口，公車就「開上高架橋」了。
@@ -52,7 +52,7 @@ const MANUAL_PATH = 'data/sources/overpass-roads-raw.json';
  * 只抓幹道到次要道路。
  *
  * 刻意**不含** residential / unclassified / living_street：
- *   - 巷弄的地圖紋理已經有了（game-project 那份），不需要重抓
+ *   - 巷弄的地圖紋理已經有了（road-finding 那份），不需要重抓
  *   - 公車不會開進巷弄，繞徑用不到
  *   - 把它們加進來，雙北全區會超過十萬條 way，overpass-turbo 會試著
  *     把結果渲染在地圖上，瀏覽器很可能直接當掉，匯出檔也會大到難以處理
@@ -83,7 +83,7 @@ async function main() {
   console.log('抓取雙北道路');
 
   // 有手動下載的 Overpass 原始檔，就用它取代幹道與次要道路（帶完整標籤，可做繞徑），
-  // 街廓道路仍沿用 game-project 那份 —— 它只是底圖紋理，不需要標籤，
+  // 街廓道路仍沿用 road-finding 那份 —— 它只是底圖紋理，不需要標籤，
   // 而且把巷弄放進 Overpass 查詢會讓資料量大到瀏覽器跑不動。
   const manual = resolve(ROOT, MANUAL_PATH);
   let detailed: Road[] | null = null;
@@ -95,14 +95,14 @@ async function main() {
     );
   } catch (err) {
     if ((err as NodeJS.ErrnoException).code !== 'ENOENT') throw err;
-    // 沒有手動檔案就試著直接連 Overpass。失敗不致命 —— 還有 game-project
+    // 沒有手動檔案就試著直接連 Overpass。失敗不致命 —— 還有 road-finding
     // 那份可以撐住地圖，只是不能做公車繞徑。
     try {
       const { raw } = await queryOverpass(buildRoadQuery());
       detailed = parseOverpassRoadsDetailed(raw);
       console.log(`  從 Overpass 取得 ${detailed.length.toLocaleString()} 段幹道／次要道路`);
     } catch (e) {
-      console.warn(`  ! 連不到 Overpass，改用 game-project 的道路（無法做公車繞徑）`);
+      console.warn(`  ! 連不到 Overpass，改用 road-finding 的道路（無法做公車繞徑）`);
       console.warn(`    ${e instanceof Error ? e.message.split('\n')[0] : e}`);
     }
   }
@@ -122,7 +122,7 @@ async function main() {
 
   if (roads.length === 0) throw new Error('沒有解析到任何道路');
 
-  // 有 Overpass 版就用它換掉 game-project 的幹道與次要道路，街廓道路保留
+  // 有 Overpass 版就用它換掉 road-finding 的幹道與次要道路，街廓道路保留
   const merged = detailed
     ? [...roads.filter((r) => r.cls === 2), ...detailed]
     : roads;
