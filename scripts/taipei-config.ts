@@ -75,9 +75,9 @@ export const TAIPEI_SOURCES: SourceRef[] = [
   },
   {
     name: '雙北主要道路',
-    provider: 'OpenStreetMap（經 samklin33/game-project 擷取）',
+    provider: 'OpenStreetMap（經 samklin33/road-finding 擷取）',
     year: '2026',
-    url: 'https://github.com/samklin33/game-project',
+    url: 'https://github.com/samklin33/road-finding',
     note:
       '幹道（trunk/primary）與次要道路（secondary/tertiary）共 11,236 段。' +
       '巷弄未收錄。幾何已用 Douglas–Peucker 以 10 公尺容差簡化。',

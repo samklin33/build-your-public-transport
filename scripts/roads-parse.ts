@@ -211,7 +211,7 @@ const BUS_EXCLUDED = new Set(['motorway', 'motorway_link', 'trunk', 'trunk_link'
 /**
  * 從 Overpass 原始輸出解析，保留公車繞徑需要的標籤。
  *
- * 跟 parseNamedRoads（讀 game-project 的成品）的差別就在這裡：
+ * 跟 parseNamedRoads（讀 road-finding 的成品）的差別就在這裡：
  * 那份資料把 trunk 與 primary 合併、也沒有 bridge/tunnel/layer，
  * 拿來做繞徑會在每個立體交叉生出假路口。
  */
@@ -258,7 +258,7 @@ export function parseOverpassRoadsDetailed(
   return out;
 }
 
-/** game-project 的 tier 是由 OSM highway 等級推出來的，這裡對應回道路分級。 */
+/** road-finding 的 tier 是由 OSM highway 等級推出來的，這裡對應回道路分級。 */
 const TIER_TO_CLASS: Record<string, RoadClass | undefined> = {
   easy: 0, // trunk / primary
   medium: 1, // secondary / tertiary
@@ -271,7 +271,7 @@ type NamedRoadFeature = {
 };
 
 /**
- * 解析 samklin33/game-project 產出的道路 GeoJSON。
+ * 解析 samklin33/road-finding 產出的道路 GeoJSON。
  *
  * 那份資料是「找路」那個遊戲用的，一條路名一個 MultiLineString，
  * 已經由 Overpass 抓好並 commit 進 repo。對這裡來說剛好可以直接用：
